@@ -1,0 +1,15 @@
+# The tenant's developers (an IAM role mapped to this group by an EKS access entry)
+# get edit rights in their own namespace, and nothing anywhere else.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tenant-developers-edit
+  namespace: {{ .Values.name }}
+subjects:
+  - kind: Group
+    name: tenant:{{ .Values.name }}:developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io

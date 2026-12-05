@@ -1,0 +1,43 @@
+# One Argo CD Application per file in gitops/tenants/.
+# Onboarding a new tenant = adding one YAML file in a pull request.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: REPLACE_WITH_YOUR_REPO_URL
+        revision: main
+        files:
+          - path: gitops/tenants/*.yaml
+  template:
+    metadata:
+      name: 'tenant-{{.name}}'
+    spec:
+      project: default
+      source:
+        repoURL: REPLACE_WITH_YOUR_REPO_URL
+        targetRevision: main
+        path: gitops/charts/tenant
+        helm:
+          valueFiles:
+            - '../../tenants/{{.path.filename}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.name}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 20s
+            factor: 2
+            maxDuration: 3m

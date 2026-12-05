@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ required "name is required" .Values.name }}
+  labels:
+    sferical.io/tenant: {{ .Values.name }}
+    sferical.io/tenant-managed: "true"
+    # Built-in Kubernetes Pod Security: blocks the most dangerous pod settings.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    sferical.io/display-name: {{ .Values.displayName | quote }}

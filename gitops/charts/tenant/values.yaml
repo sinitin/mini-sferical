@@ -1,0 +1,27 @@
+# Defaults. Each file in gitops/tenants/ overrides these.
+name: ""
+displayName: ""
+
+quota:
+  cpu: "2"
+  memory: 4Gi
+  gpu: "0"
+  pods: "10"
+
+# Default requests/limits for containers that don't set their own,
+# so pods are still admitted under the ResourceQuota.
+defaultContainer:
+  request:
+    cpu: 100m
+    memory: 128Mi
+  limit:
+    cpu: 500m
+    memory: 512Mi
+
+# Namespaces allowed to send traffic into this tenant (e.g. a shared AI gateway in phase 2).
+allowIngressFromNamespaces: []
+
+# A tiny web server, used to prove that other tenants can't reach it.
+demoApp:
+  enabled: false
+  image: public.ecr.aws/docker/library/nginx:stable

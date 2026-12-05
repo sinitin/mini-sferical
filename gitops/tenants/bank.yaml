@@ -1,0 +1,12 @@
+# Tenant: Bank.
+name: bank
+displayName: "Bank (fictional)"
+
+quota:
+  cpu: "2"
+  memory: 4Gi
+  gpu: "0"
+  pods: "10"
+
+demoApp:
+  enabled: true

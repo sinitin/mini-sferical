@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-image-registries
+  annotations:
+    policies.kyverno.io/description: >-
+      Tenants may only run images from approved registries. On Sferical One this
+      would be the internal Harbor mirror; here it is a short allow-list.
+spec:
+  background: true
+  rules:
+    - name: approved-registries-only
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaceSelector:
+                matchLabels:
+                  sferical.io/tenant-managed: "true"
+      validate:
+        failureAction: Enforce
+        message: "Images must come from an approved registry: public.ecr.aws, registry.k8s.io or nvcr.io."
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "public.ecr.aws/* | registry.k8s.io/* | nvcr.io/*"
+            containers:
+              - image: "public.ecr.aws/* | registry.k8s.io/* | nvcr.io/*"

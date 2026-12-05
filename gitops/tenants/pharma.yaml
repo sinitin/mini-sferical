@@ -1,0 +1,12 @@
+# Tenant: Pharma. Change a number here, open a pull request, and Argo CD applies it.
+name: pharma
+displayName: "Pharma (fictional)"
+
+quota:
+  cpu: "4"
+  memory: 8Gi
+  gpu: "0"        # raise in phase 2 when GPU nodes exist
+  pods: "20"
+
+demoApp:
+  enabled: true

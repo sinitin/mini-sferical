@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tenant
+description: Everything a tenant needs on Mini Sferical - namespace, quota, network isolation and access rights.
+type: application
+version: 0.1.0
