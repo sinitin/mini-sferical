@@ -1,28 +1,28 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1alpha1
+kind: ValidatingPolicy
 metadata:
   name: restrict-image-registries
-  annotations:
-    policies.kyverno.io/description: >-
-      Tenants may only run images from approved registries. On Sferical One this
-      would be the internal Harbor mirror; here it is a short allow-list.
 spec:
-  background: true
-  rules:
-    - name: approved-registries-only
-      match:
-        any:
-          - resources:
-              kinds: ["Pod"]
-              namespaceSelector:
-                matchLabels:
-                  sferical.io/tenant-managed: "true"
-      validate:
-        failureAction: Enforce
-        message: "Images must come from an approved registry: public.ecr.aws, registry.k8s.io or nvcr.io."
-        pattern:
-          spec:
-            =(initContainers):
-              - image: "public.ecr.aws/* | registry.k8s.io/* | nvcr.io/*"
-            containers:
-              - image: "public.ecr.aws/* | registry.k8s.io/* | nvcr.io/*"
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        sferical.io/tenant-managed: "true"
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        operations: ["CREATE", "UPDATE"]
+  validations:
+    - expression: >
+        object.spec.containers.all(c,
+          c.image.startsWith('public.ecr.aws/') ||
+          c.image.startsWith('registry.k8s.io/') ||
+          c.image.startsWith('nvcr.io/'))
+      message: "Images must come from an approved registry: public.ecr.aws, registry.k8s.io or nvcr.io."
+    - expression: >
+        !has(object.spec.initContainers) ||
+        object.spec.initContainers.all(c,
+          c.image.startsWith('public.ecr.aws/') ||
+          c.image.startsWith('registry.k8s.io/') ||
+          c.image.startsWith('nvcr.io/'))
+      message: "Init container images must come from an approved registry: public.ecr.aws, registry.k8s.io or nvcr.io."
