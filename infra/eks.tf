@@ -29,6 +29,19 @@ module "eks" {
     }
   }
 
+  # Allow all pod-to-pod traffic between nodes. The default rule only opens
+  # ports 1025-65535, which blocks port 80 (the tenant demo app).
+  node_security_group_additional_rules = {
+    ingress_self_all = {
+      description = "Allow all inter-node pod traffic"
+      protocol    = "-1"
+      from_port   = 0
+      to_port     = 0
+      type        = "ingress"
+      self        = true
+    }
+  }
+
   eks_managed_node_groups = {
     system = {
       instance_types = [var.system_instance_type]
