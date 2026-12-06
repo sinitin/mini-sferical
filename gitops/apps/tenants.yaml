@@ -12,7 +12,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: REPLACE_WITH_YOUR_REPO_URL
+        repoURL: https://github.com/sinitin/mini-sferical.git
         revision: main
         files:
           - path: gitops/tenants/*.yaml
@@ -22,7 +22,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: REPLACE_WITH_YOUR_REPO_URL
+        repoURL: https://github.com/sinitin/mini-sferical.git
         targetRevision: main
         path: gitops/charts/tenant
         helm:
